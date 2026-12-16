@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Новое Девяткино — Энциклопедия по истории поселения</title>
+<style>
+  :root {
+    --bg-canvas: #f8f9fa;
+    --bg-article: #ffffff;
+    --bg-infobox: #f8f9fa;
+    --bg-header-cell: #eaecf0;
+    --bg-hover: #f1f6fc;
+    --border-outer: #a2a9b1;
+    --border-inner: #c8ccd1;
+    --border-subtle: #eaecf0;
+    --ink: #202122;
+    --ink-muted: #54595d;
+    --link: #0645ad;
+    --link-hover: #0b0080;
+    --warn-bg: #fef6e7;
+    --warn-border: #f2c94c;
+    --font-serif: "Linux Libertine", "Georgia", "Times New Roman", serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  a {
+    color: var(--link);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--link-hover);
+    text-decoration: underline;
+  }
+
+  /* Верхняя закреплённая панель навигации */
+  .wiki-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border-inner);
+    padding: 8px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  }
+
+  .wiki-brand {
+    font-family: var(--font-serif);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .wiki-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .wiki-btn {
+    appearance: none;
+    background: var(--bg-infobox);
+    color: var(--ink);
+    border: 1px solid var(--border-outer);
+    border-radius: 2px;
+    padding: 5px 10px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.25;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .wiki-btn:hover {
+    background: var(--bg-header-cell);
+    text-decoration: none;
+  }
+
+  .wiki-btn.active {
+    background: var(--link);
+    color: #ffffff;
+    border-color: var(--link);
+    font-weight: 600;
+  }
+
+  /* Основной контейнер статьи */
+  .wiki-container {
+    max-width: 1180px;
+    margin: 18px auto 40px;
+    padding: 0 16px;
+  }
+
+  .wiki-article {
+    background: var(--bg-article);
+    border: 1px solid var(--border-inner);
+    padding: 24px 28px 36px;
+  }
+
+  .wiki-article-head {
+    border-bottom: 1px solid var(--border-outer);
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+  }
+
+  .wiki-tagline {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+
+  h1.wiki-title {
+    font-family: var(--font-serif);
+    font-size: 30px;
+    font-weight: 500;
+    line-height: 1.25;
+    margin: 0;
+  }
+
+  .wiki-subtitle {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .wiki-body::after {
+    content: "";
+    display: block;
+    clear: both;
+  }
+
+  /* Карточка-инфобокс справа */
+  .infobox {
+    float: right;
+    width: 325px;
+    margin: 0 0 18px 22px;
+    background: var(--bg-infobox);
+    border: 1px solid var(--border-outer);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .infobox-header {
+    background: var(--bg-header-cell);
+    padding: 8px 10px;
+    font-weight: 700;
+    font-size: 15px;
+    text-align: center;
+    border-bottom: 1px solid var(--border-outer);
+  }
+
+  .infobox-sub {
+    background: #f1f3f5;
+    padding: 5px 10px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    text-align: center;
+    border-bottom: 1px solid var(--border-inner);
+  }
+
+  .infobox table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .infobox th,
+  .infobox td {
+    padding: 6px 9px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .infobox th {
+    width: 39%;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .infobox tr:last-child th,
+  .infobox tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* Рамка оглавления */
+  .toc {
+    display: inline-block;
+    min-width: 290px;
+    max-width: 100%;
+    background: var(--bg-infobox);
+    border: 1px solid var(--border-outer);
+    padding: 12px 16px;
+    margin: 6px 0 18px;
+    font-size: 14px;
+  }
+
+  .toc-heading {
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .toc ol {
+    margin: 0;
+    padding-left: 20px;
+  }
+
+  .toc li {
+    margin: 4px 0;
+  }
+
+  .toc ol ol {
+    margin-top: 3px;
+    padding-left: 18px;
+    font-size: 13px;
+  }
+
+  /* Панель управления разделами */
+  .wiki-sections-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg-infobox);
+    border: 1px solid var(--border-inner);
+    padding: 8px 12px;
+    margin: 14px 0 18px;
+    font-size: 13px;
+    color: var(--ink-muted);
+    clear: both;
+  }
+
+  .wiki-sections-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* Сворачиваемые секции в стиле mw-collapsible */
+  .wiki-section {
+    margin-top: 20px;
+    scroll-margin-top: 62px;
+  }
+
+  h2.wiki-h2 {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 500;
+    border-bottom: 1px solid var(--border-outer);
+    padding: 4px 6px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.12s ease;
+  }
+
+  h2.wiki-h2:hover {
+    background: var(--bg-hover);
+  }
+
+  .wiki-h2-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .wiki-arrow {
+    display: inline-block;
+    width: 16px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    color: var(--ink-muted);
+    transition: transform 0.15s ease;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .wiki-section.open .wiki-arrow {
+    transform: rotate(90deg);
+  }
+
+  .wiki-mw-toggle {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--link);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  h2.wiki-h2:hover .wiki-mw-toggle {
+    color: var(--link-hover);
+    text-decoration: underline;
+  }
+
+  .wiki-section-content {
+    display: none;
+    padding: 14px 4px 6px;
+  }
+
+  .wiki-section.open .wiki-section-content {
+    display: block;
+  }
+
+  h3.wiki-h3 {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 600;
+    margin-top: 20px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    scroll-margin-top: 62px;
+  }
+
+  h3.wiki-h3:first-child {
+    margin-top: 4px;
+  }
+
+  .info-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1px solid var(--border-outer);
+    background: var(--bg-infobox);
+    color: var(--ink-muted);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  p {
+    margin: 0 0 12px;
+  }
+
+  ul, ol {
+    margin: 6px 0 14px;
+    padding-left: 24px;
+  }
+
+  li {
+    margin-bottom: 6px;
+  }
+
+  .wiki-note {
+    background: var(--warn-bg);
+    border-left: 4px solid var(--warn-border);
+    padding: 10px 14px;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+
+  sup.ref {
+    font-size: 11px;
+    line-height: 0;
+    vertical-align: super;
+    margin-left: 1px;
+  }
+
+  sup.ref a {
+    font-weight: 600;
+  }
+
+  /* Интерактивный демографический блок */
+  .demo-box {
+    background: var(--bg-infobox);
+    border: 1px solid var(--border-outer);
+    padding: 14px 16px;
+    margin: 14px 0 12px;
+  }
+
+  .demo-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .demo-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .demo-detail {
+    background: #ffffff;
+    border: 1px solid var(--border-inner);
+    padding: 8px 12px;
+    font-size: 13px;
+    margin-bottom: 12px;
+    min-height: 38px;
+  }
+
+  .chart-wrap {
+    background: #ffffff;
+    border: 1px solid var(--border-inner);
+    padding: 8px;
+    margin-bottom: 14px;
+  }
+
+  #demoCanvas {
+    display: block;
+    width: 100%;
+    height: 310px;
+    cursor: crosshair;
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background: #ffffff;
+    border: 1px solid var(--border-inner);
+  }
+
+  table.demo-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  table.demo-table th,
+  table.demo-table td {
+    border: 1px solid var(--border-inner);
+    padding: 7px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  table.demo-table th {
+    background: var(--bg-header-cell);
+    font-weight: 700;
+  }
+
+  table.demo-table tbody tr {
+    cursor: pointer;
+  }
+
+  table.demo-table tbody tr:hover {
+    background: var(--bg-hover);
+  }
+
+  table.demo-table tbody tr.active-row {
+    background: #e6f0fa;
+  }
+
+  /* Примечания и модальные окна */
+  ol.footnotes {
+    font-size: 13px;
+    line-height: 1.5;
+    padding-left: 24px;
+  }
+
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-bg.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: #ffffff;
+    border: 1px solid var(--border-outer);
+    max-width: 640px;
+    width: 100%;
+    padding: 18px 20px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-inner);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+
+  .modal-head h3 {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .modal-copy {
+    background: var(--bg-infobox);
+    border: 1px solid var(--border-inner);
+    padding: 10px 12px;
+    font-size: 13px;
+    margin-bottom: 12px;
+    user-select: all;
+  }
+
+  .copy-feedback {
+    font-size: 12.5px;
+    color: #14866d;
+    font-weight: 600;
+  }
+
+  @media (max-width: 820px) {
+    .infobox {
+      float: none;
+      width: 100%;
+      margin: 0 0 18px 0;
+    }
+
+    .toc {
+      display: block;
+      width: 100%;
+    }
+
+    .wiki-article {
+      padding: 16px 14px 24px;
+    }
+
+    h1.wiki-title {
+      font-size: 24px;
+    }
+
+    h2.wiki-h2 {
+      font-size: 19px;
+    }
+
+    #demoCanvas {
+      height: 250px;
+    }
+  }
+</style>
+</head>
+<body>
+  <!-- Закреплённая верхняя панель навигации -->
+  <header class="wiki-topbar">
+    <a href="#top" class="wiki-brand">Новое Девяткино — Энциклопедия</a>
+    <div class="wiki-actions">
+      <a href="#toc" class="wiki-btn">Оглавление</a>
+      <button type="button" class="wiki-btn" id="openCiteBtn">Цитировать статью</button>
+      <button type="button" class="wiki-btn" id="openInfoBtn">Сведения о странице</button>
+    </div>
+  </header>
+
+  <div class="wiki-container" id="top">
+    <article class="wiki-article">
+      <div class="wiki-article-head">
+        <div class="wiki-tagline">Индивидуальный проект (10 класс) · Энциклопедическая статья о поселении</div>
+        <h1 class="wiki-title">Новое Девяткино</h1>
+        <div class="wiki-subtitle">Материал подготовлен для проекта «Создание веб-сайта по истории МО „Новодевяткинское сельское поселение“»</div>
+      </div>
+
+      <div class="wiki-body">
+        <!-- Правый инфобокс -->
+        <aside class="infobox" aria-label="Инфобокс населённого пункта">
+          <div class="infobox-header">Новое Девяткино</div>
+          <div class="infobox-sub">Деревня · Административный центр Новодевяткинского сельского поселения</div>
+          <table>
+            <tr>
+              <th>Регион</th>
+              <td>Ленинградская область, Всеволожский муниципальный район</td>
+            </tr>
+            <tr>
+              <th>Прежние / местные названия</th>
+              <td>Миина (<em>Miina</em>), Девятовичи (1810), Девяткино, Ново-Девяткино, <em>Uusi Miina</em></td>
+            </tr>
+            <tr>
+              <th>Исторические края</th>
+              <td>Приневье, Водская пятина, Ингерманландия (1617–1702), Санкт-Петербургская губерния</td>
+            </tr>
+            <tr>
+              <th>Водные объекты</th>
+              <td>Капральев ручей, река Охта, местное озеро</td>
+            </tr>
+            <tr>
+              <th>Главная автодорога</th>
+              <td>Токсовское шоссе (трасса «Санкт-Петербург — Матокса»)</td>
+            </tr>
+            <tr>
+              <th>Самостоятельное МО</th>
+              <td>с 1 января 2006 года (ФЗ № 131-ФЗ, обл. закон № 17-оз)</td>
+            </tr>
+            <tr>
+              <th>Население (2024)</th>
+              <td>25 449 зарегистрированных жителей (по данным администрации на 01.01.2024)</td>
+            </tr>
+            <tr>
+              <th>Символика</th>
+              <td>Герб и флаг (утверждены 19.12.2006), гимн (текст отобран в сентябре 2023 г.)</td>
+            </tr>
+          </table>
+        </aside>
+
+        <!-- Вводные абзацы -->
+        <p><strong>Новое Девяткино</strong> — крупный населённый пункт во Всеволожском районе Ленинградской области, расположенный у северной границы Санкт-Петербурга. Несмотря на многоэтажную застройку и городские масштабы, населённый пункт сохраняет статус деревни и является крупнейшим сельским населённым пунктом Ленинградской области, а также административным центром Новодевяткинского сельского поселения.</p>
+
+        <p>История местности объединяет коренные финно-угорские земли Приневья и реки Охты, новгородское и московское средневековье, шведскую Ингерманландию XVII века (где поселение бытовало под финским названием <em>Миина</em>), эпоху Российской империи с переносом деревни в 1888 году из-за расширения артиллерийского полигона, советский период с колхозом «Новая Муртая», блокадой Ленинграда и появлением предприятий «Турбоатомгаз» и Северной ТЭЦ, а также стремительный рост в XXI веке.</p>
+
+        <!-- Оглавление -->
+        <nav class="toc" id="toc" aria-label="Оглавление">
+          <div class="toc-heading">Содержание</div>
+          <ol>
+            <li><a href="#sec-1">География, расположение и статус</a></li>
+            <li><a href="#sec-2">Топонимика и параллельные названия</a></li>
+            <li>
+              <a href="#sec-3">Древность, Новгород, Московское государство и Ингерманландия (до 1700)</a>
+              <ol>
+                <li><a href="#sec-3-1">Коренные народы Приневья и Охты</a></li>
+                <li><a href="#sec-3-2">Лес, вода, хозяйство и уклад жизни</a></li>
+                <li><a href="#sec-3-3">Средневековье и Водская пятина</a></li>
+                <li><a href="#sec-3-4">Шведский период (1617–1702) и ингерманландские финны</a></li>
+              </ol>
+            </li>
+            <li><a href="#sec-4">Отвоевание края Петром I и XVIII век (1700–1800)</a></li>
+            <li><a href="#sec-5">Дореволюционный период: от «Девятовичей» до 1917 года</a></li>
+            <li><a href="#sec-6">Советский период (1917–1991)</a></li>
+            <li><a href="#sec-7">Современный период (1991 — настоящее время)</a></li>
+            <li><a href="#sec-8">Демографическая динамика (1838–2024)</a></li>
+            <li><a href="#sec-9">Источники, карты и архивы</a></li>
+          </ol>
+        </nav>
+
+        <!-- Панель управления сворачиванием/разворачиванием всех разделов -->
+        <div class="wiki-sections-bar">
+          <span>Разделы статьи по умолчанию свёрнуты, чтобы избежать сплошного полотна текста. Нажмите на нужный заголовок или пункт в «Содержании», чтобы открыть текст.</span>
+          <div class="wiki-sections-controls">
+            <button type="button" class="wiki-btn" id="expandAllBtn">Развернуть все</button>
+            <button type="button" class="wiki-btn" id="collapseAllBtn">Свернуть все</button>
+          </div>
+        </div>
+
+        <!-- Раздел 1 -->
+        <section class="wiki-section" id="sec-1">
+          <h2 class="wiki-h2" role="button" tabindex="0" aria-expanded="false">
+            <span class="wiki-h2-left">
+              <span class="wiki-arrow" aria-hidden="true">▸</span>
+              <span>1. География, расположение и статус</span>
+            </span>
+            <span class="wiki-mw-toggle">[показать]</span>
+          </h2>
+          <div class="wiki-section-content">
+            <p>Новое Девяткино находится во Всеволожском районе Ленинградской области в непосредственной близости от Санкт-Петербурга. Поселение располагается на холмистой местности: очертания прежних холмов сегодня отчасти сглажены многоквартирными домами, выросшими на рубеже XX и XXI веков, тогда как отдельные старые одноэтажные дома сохраняются как напоминание о прежнем облике местности.</p>
+            <p>Через территорию поселения проходит автомобильная дорога регионального значения «Санкт-Петербург — Матокса» (Токсовское шоссе), которая делит Новое Девяткино на две части и связывает его с КАД, соседним Мурино, где находятся железнодорожная станция и станция метро «Девяткино», а также с северными направлениями области. Для отдыха жителей обустроены Озёрный парк (с набережной, арт-объектом «Колодец-журавль» и «Садом дружбы»), Капральев парк и набережная Охтинской долины, скверы, аллеи и дворовые площадки.</p>
+            <p>Долгое время история Девяткино была связана с соседним Мурино: в советское время и до 2006 года они входили в единую административно-территориальную единицу (Муринский сельсовет / волость, куда относились также Лаврики), где в Мурино находились сельсовет, школа и фельдшерский пункт. В конце XX века различие между «новым» и «старым» в Девяткино связывали со строительством промышленных цехов и жилого комплекса для работников в 1980-е годы, а официальное административное разделение произошло с 1 января 2006 года, когда Новое Девяткино стало самостоятельным муниципальным образованием, сохранив при этом формальный статус деревни.</p>
+          </div>
+        </section>
+
+        <!-- Раздел 2 -->
+        <section class="wiki-section" id="sec-2">
+          <h2 class="wiki-h2" role="button" tabindex="0" aria-expanded="false">
+            <span class="wiki-h2-left">
+              <span class="wiki-arrow" aria-hidden="true">▸</span>
+              <span>2. Топонимика и параллельные названия</span>
+            </span>
+            <span class="wiki-mw-toggle">[показать]</span>
+          </h2>
+          <div class="wiki-section-content">
+            <p>Первое известное картографическое упоминание поселения относится к 1810 году: на «Семитопографической карте окружности С. Петербурга и Карельского перешейка» на месте слияния двух притоков Капральева ручья (несколько севернее современного Нового Девяткино) обозначено название <em>«Девятовичи»</em> (или <em>«Девятович»</em>). На «Специальной карте Западной части Российской империи» Ф. Ф. Шуберта 1834 года закрепилась форма <em>«Девяткино»</em>.</p>
+            <p>В краеведческой литературе и местных преданиях встречается несколько версий происхождения русского названия:</p>
+            <ul>
+              <li><strong>Суффикс «-ич-» и переселенческая гипотеза:</strong> топонимы на <em>-ичи</em> (как племенные или отчественные образования) нетипичны для северо-запада России, поэтому высказывается предположение о южнорусском происхождении названия или о его адаптации составителем карты.</li>
+              <li><strong>Купеческая / заводская версия:</strong> связывает название с фамилией купца и фабриканта Девятого (или Девяткина), у которого в начале XIX века между Мурино и Токсово якобы находилась небольшая фарфоровая фабрика / завод<sup class="ref"><a href="#note-1">[1]</a></sup>.</li>
+              <li><strong>Гидрографическая версия:</strong> объясняет название извилистым руслом речки Капральской (Капральева ручья), на берегах которого первоначально стояла деревня.</li>
+              <li><strong>Предание о девяти холмах:</strong> местный фольклорный сюжет о старом Девяткине среди холмов.</li>
+            </ul>
+            <p>Наряду с русским названием у жителей долгое время бытовало местное финское имя — <strong>Миина</strong> (<em>Miina</em>), восходящее к старинному женскому имени Вильгельмина (<em>Vilhelmiina</em>). В церковных книгах Токсовского лютеранского прихода и в обиходе финноязычного населения деревня называлась <em>Миина</em>, а после переноса 1888 года появилось обозначение <em>Uusi Miina</em> («Ууси Миина», «Новая Миина»), соответствующее русскому <em>Ново-Девяткино / Новое Девяткино</em>.</p>
+          </div>
+        </section>
+
+        <!-- Раздел 3 -->
+        <section class="wiki-section" id="sec-3">
+          <h2 class="wiki-h2" role="button" tabindex="0" aria-expanded="false">
+            <span class="wiki-h2-left">
+              <span class="wiki-arrow" aria-hidden="true">▸</span>
+              <span>3. Древность, Новгород, Московское государство и Ингерманландия (до 1700)</span>
+            </span>
+            <span class="wiki-mw-toggle">[показать]</span>
+          </h2>
+          <div class="wiki-section-content">
+            <h3 class="wiki-h3" id="sec-3-1">3.1. Коренные народы Приневья и Охты</h3>
+            <p>Земли вокруг реки Охты и Капральева ручья в древности осваивались финно-угорскими народами — прежде всего <strong>водью</strong> и <strong>ижорой</strong>, а также группами, связанными с <strong>весью</strong>, <strong>корелой</strong> и <strong>емью</strong>. В русских источниках представителей этих народов, долго сохранявших языческие верования и почитание сил природы, нередко обобщённо называли чудью или чухонцами.</p>
+            <p>Река Охта на исторических картах и в краеведческих обзорах нередко рассматривается как один из природных ориентиров расселения води и ижоры. По оценкам историков, в XIII–XV веках ижорские земли охватывали южную часть Карельского перешейка — от юго-западного берега Ладожского озера до Невы на севере, от района современной Гатчины на западе до рек Лава и Волхов на востоке, с центром в бассейне реки Ижора.</p>
+
+            <h3 class="wiki-h3" id="sec-3-2">3.2. Лес, вода, хозяйство и уклад жизни</h3>
+            <p>Для жителей лесистого и болотистого Приневья лес и вода определяли хозяйство и быт. Лес давал древесину, бересту, лыко, щепу, дичь, рыбу, грибы, ягоды, орехи, мёд и лекарственные травы, а реки, озёра и болота служили путями сообщения, источником промыслов и естественной защитой. Постройки ставили с учётом близости к воде и возможности смены места жительства при опасности или природных бедствиях, а тепло в домах поддерживали глинобитные / каменные печи.</p>
+
+            <div class="wiki-note">
+              <strong>Методическое примечание:</strong> яркие бытовые рассказы из популярных краеведческих пересказов (например, о «межоной» рыбе, отсутствии запоров на дверях или особых запретах на угощение чужаков) на сайте стоит подавать как этнографические зарисовки и предания из краеведческой литературы, а не как универсальный доказанный факт для всех народов края.
+            </div>
+
+            <h3 class="wiki-h3" id="sec-3-3">3.3. Средневековье и Водская пятина</h3>
+            <p>В Средневековье южное Приладожье и Приневье находились в сфере влияния Старой Ладоги и Великого Новгорода, оставаясь зоной контактов и военных столкновений, в том числе противостояния Новгорода и Швеции в XII–XIV веках. После присоединения Новгорода к Великому Московскому княжеству в 1478 году началось хозяйственное описание земель (с 1491–1492 годов), и приневские территории вошли в <strong>Водскую пятину</strong>, писцовые книги которой стали ключевым письменным источником об этом периоде.</p>
+
+            <h3 class="wiki-h3" id="sec-3-4">3.4. Шведский период (1617–1702) и ингерманландские финны</h3>
+            <p>По <strong>Столбовскому мирному договору</strong> от 27 февраля (9 марта) 1617 года Россия уступила Швеции крепость Орешек (Нотебург) и Ореховский уезд, включая земли вдоль Охты и вокруг Токсова. На этих территориях была образована шведская провинция <strong>Ингерманландия</strong> (с центром в городе Ниене в устье Охты с 1642 года, а затем в Нарве с 1654 года).</p>
+            <p>Налоги, рекрутчина, войны и давление на православие привели к уходу части православного населения в пределы России (особенно после войны 1656–1658 годов и Кардисского мира 1661 года). Для освоения опустевших земель шведская корона поощряла переселение лютеран из Финляндии (после того как попытки привлечь немецких колонистов дали лишь около двух десятков семей). Переселение шло двумя основными потоками: <strong>эвремейсов</strong> (<em>äyrämöiset</em>, выходцев из погоста Эуряпяя на Карельском перешейке, расселявшихся в том числе в северной части края у Токсова и Охты) и <strong>савакотов</strong> (<em>savakot</em>, переселенцев из Саво); река Охта в районе современного Мурино служила своеобразным рубежом между группами. По шведским данным, только с 1627 по 1635 год переселились 1524 крестьянские семьи, а к 1695 году финны составляли около 73,8% населения Ингерманландии (в ряде обзоров указывается до ~80% в приневских землях).</p>
+            <p>В 1625–1628 годах был основан <strong>Токсовский лютеранский приход</strong> (первоначально <em>Korpiselkä</em> — Корабсельский), куда входили земли деревни <em>Миина</em>; пасторы вели церковные метрические книги. Эта лютеранская община задала демографическую преемственность поселения на следующие столетия.</p>
+          </div>
+        </section>
+
+        <!-- Раздел 4 -->
+        <section class="wiki-section" id="sec-4">
+          <h2 class="wiki-h2" role="button" tabindex="0" aria-expanded="false">
+            <span class="wiki-h2-left">
+              <span class="wiki-arrow" aria-hidden="true">▸</span>
+              <span>4. Отвоевание края Петром I и XVIII век (1700–1800)</span>
+            </span>
+            <span class="wiki-mw-toggle">[показать]</span>
+          </h2>
+          <div class="wiki-section-content">
+            <p>В ходе Северной войны (1700–1721) русские войска осенью 1702 года взяли Нотебург (переименован в Шлиссельбург), а в мае 1703 года — крепость Ниеншанц в устье Охты; 16 (27) мая 1703 года был основан Санкт-Петербург. Окрестные земли стали ближним тылом новой столицы. В 1707 году была образована Ингерманландская губерния (с 1710 года — Санкт-Петербургская), а земли вокруг Токсова и Охты относились к Шлиссельбургскому и Петербургскому дистриктам.</p>
+            <p>После разорения военных лет государство стремилось заселить пустующие земли: после обмера 1711 года вышел указ Петра I от 3 июня 1712 года о распределении участков в Ингерманландии под поселение крестьян и мастеровых людей (ПСЗРИ, Т. IV, № 2536), а после Ништадтского мира 1721 года в 1723 году была создана Канцелярия межевых дел. Учёт населения в XVIII веке опирался на подушные ревизии (с 1719 года) и церковные метрические книги лютеранского прихода.</p>
+            <p>Сенатский указ от 12 января 1748 года разрешал помещикам закреплять пустовавшие земли при условии заселения их русскими крестьянами<sup class="ref"><a href="#note-2">[2]</a></sup>. Это усилило контраст соседних селений: село Мурино, пожалованное в середине XVIII века графу Р. И. Воронцову, было заселено перевезёнными из центральных губерний русскими крепостными, тогда как земли будущего Девяткино находились в ведомстве Санкт-Петербургского коменданта (снабжая гарнизон сеном, фуражом и дровами) и сохраняли финско-лютеранский состав. Генеральное межевание (с 1765 года) и губернская реформа Екатерины II (1775–1780) разграничили уезды: старая деревня <em>Миина</em> относилась к Токсовской волости Шлиссельбургского уезда, а участок у Капральева ручья — к Санкт-Петербургскому уезду. Итоги картографирования отразились в «Российском атласе» А. Вильбрехта (1792).</p>
+          </div>
+        </section>
+
+        <!-- Раздел 5 -->
+        <section class="wiki-section" id="sec-5">
+          <h2 class="wiki-h2" role="button" tabindex="0" aria-expanded="false">
+            <span class="wiki-h2-left">
+              <span class="wiki-arrow" aria-hidden="true">▸</span>
+              <span>5. Дореволюционный период: от «Девятовичей» до 1917 года</span>
+            </span>
+            <span class="wiki-mw-toggle">[показать]</span>
+          </h2>
+          <div class="wiki-section-content">
+            <p>После упоминания <em>«Девятовичей»</em> на карте 1810 года и <em>«Девяткино»</em> на карте Ф. Ф. Шуберта 1834 года (где деревня на Капральской речке показана обособленно от Мурино, с корчмой неподалёку) появляются регулярные печатные статистические данные: 144 жителя в 1838 году (по И. Пушкарёву), 160 жителей — ингерманландских финнов-эвремейсов в 1848–1849 годах (по П. И. Кёппену), 159 душ по 10-й ревизии 1857 года (ЦГИА СПб, Ф. 1647) и 36 дворов / 181 житель по сведениям 1859–1862 годов.</p>
+            <p>После реформ 1860-х годов ведомственные крестьяне переводились в разряд государственных крестьян-собственников. По земскому описанию начала 1880-х годов в поселении (где фигурировали части <em>Девяткина Первая — Минала</em> и <em>Большая Девяткина</em>) насчитывалось 177 коренных жителей (160 лютеран и 17 православных) и 48 пришлых. Крестьяне занимались молочным скотоводством, заготовкой сена и дров для Петербурга, извозом и мелкой торговлей.</p>
+            <p>В январе–феврале 1888 года из-за расширения Главного (Ржевского) артиллерийского полигона деревню переселили на санях на свободные казённые земли у Капральева ручья в Муринскую волость Санкт-Петербургского уезда (в том числе по предписанию от 10 февраля 1888 года № 48; материалы в ЦГИА СПб). Переехали 27 дворов (118 человек), а также переселялись отдельные хутора финских крестьян с выделением наделов; 9 мая 1888 года на сходе в Муринском волостном правлении было оформлено присоединение деревни <em>Ново-Девяткиной</em> (<em>Uusi Miina</em>) к Муринскому сельскому обществу. Из-за переносов и разбросанности дворов в источниках конца XIX — начала XX века встречались названия <em>Большое</em> и <em>Малое Девяткино</em>, <em>Старое</em> и <em>Новое / Ново-Девяткино</em>.</p>
+            <p>В 1905 году в деревне числилось 130 жителей, в 1908–1909 годах — 140. Развитию пригородного хозяйства способствовала столыпинская реформа, а в 1913–1917 годах рядом прошла железная дорога Петроград — Кексгольм со станцией Девяткино (открытие движения в 1917 году). Первая мировая война (с 1914 года) принесла мобилизации и хозяйственные трудности.</p>
+          </div>
+        </section>
+
+        <!-- Раздел 6 -->
+        <section class="wiki-section" id="sec-6">
+          <h2 class="wiki-h2" role="button" tabindex="0" aria-expanded="false">
+            <span class="wiki-h2-left">
+              <span class="wiki-arrow" aria-hidden="true">▸</span>
+              <span>6. Советский период (1917–1991)</span>
+            </span>
+            <span class="wiki-mw-toggle">[показать]</span>
+          </h2>
+          <div class="wiki-section-content">
+            <p>После 1917 года и Гражданской войны (во время которой летом 1919 года севернее существовала непризнанная Республика Северная Ингрия, а Новое Девяткино оставалось под советским контролем) жизнь стабилизировалась после Тартуского мирного договора 1920 года и перехода к НЭПу в 1921 году. По переписи 17 декабря 1926 года в Новом Девяткино (Муринский сельсовет, Парголовская волость, Ленинградский уезд) было 55 хозяйств и 223 жителя: 193 ингерманландских финна (45 дворов) и 30 русских (10 дворов). В 1930–1931 годах Муринский сельсовет получил статус финского национального сельсовета, в деревне был создан финский колхоз «Новая Муртая» («Новая целина» / «Новый перелом»).</p>
+            <p>Во второй половине 1930-х годов политика в приграничной полосе ужесточилась: с 1936 года территорию передали во Всеволожский район, в 1937–1938 годах прошли массовые репрессии («финская операция» НКВД), закрывались финские школы и Токсовская лютеранская кирха. По переписи 1939 года в деревне числился 471 житель.</p>
+            <p>Во время Великой Отечественной войны и 872-дневной блокады Ленинграда Всеволожский район находился рядом с «Дорогой жизни»; из района на фронт ушли 22 420 человек, погибли и пропали без вести 14 250. В Ново-Девяткино с 1937 года дислоцировался 82-й зенитно-артиллерийский полк, а рядом проходит граница Ржевского артиллерийского полигона, участвовавшего в обороне Ленинграда и испытаниях вооружений. В марте 1942 года (по постановлению Военного совета Ленинградского фронта от 9 марта 1942 года № 00713 и решению ГКО) началась принудительная высылка ингерманландских финнов из пригородных районов в тыловые регионы — прежняя община деревни фактически прекратила существование. Лето 1943 года в пионерском лагере в Новом Девяткино описал в очерке «Я — ленинградец» Ф. К. Ржаксинский, а память о войне хранит музей боевой славы Ново-Девяткинской школы № 1 (открыт 8 мая 1990 года; связан с историей 15-го ОРАП ВВС КБФ, мемуарами С. К. Ермилова и наследием архитектора А. Д. Левенкова).</p>
+            <p>После снятия блокады в январе 1944 года деревню заселяли заново (фронтовики, переселенцы из РСФСР и Белоруссии), колхоз «Новая Муртая» вошёл в укрупнённый совхоз «Ручьи», проводилась мелиорация у Капральева ручья, в военном городке размещались части и подразделения ПВО (позднее здания занял Ленинградский областной наркологический диспансер). С конца 1970-х годов начался резкий рост: рядом построили Северную ТЭЦ (первый блок пущен в 1975 году) и завод «Турбоатомгаз» (введён в строй в 1977 году), а 29 декабря 1978 года открылась соседняя станция метро «Комсомольская» (с 1992 года — «Девяткино»). Для сотрудников возвели многоэтажные дома, открылись школа № 1 (1988) и детский сад № 59<sup class="ref"><a href="#note-3">[3]</a></sup>.</p>
+          </div>
+        </section>
+
+        <!-- Раздел 7 -->
+        <section class="wiki-section" id="sec-7">
+          <h2 class="wiki-h2" role="button" tabindex="0" aria-expanded="false">
+            <span class="wiki-h2-left">
+              <span class="wiki-arrow" aria-hidden="true">▸</span>
+              <span>7. Современный период (1991 — настоящее время)</span>
+            </span>
+            <span class="wiki-mw-toggle">[показать]</span>
+          </h2>
+          <div class="wiki-section-content">
+            <p>После 1991 года градообразующие предприятия (включая Северную ТЭЦ и завод «Турбоатомгаз») прошли через акционирование и рыночную перестройку, сохранив производственную базу. В 1994 году сельсовет преобразовали в Муринскую волость Всеволожского района (постановление от 18.01.1994 № 10). На основании Федерального закона от 06.10.2003 № 131-ФЗ и Областного закона Ленинградской области от 10.03.2004 № 17-оз с 1 января 2006 года образовано самостоятельное муниципальное образование — Новодевяткинское сельское поселение (Устав принят решением от 20.12.2005 № 18; руководителем с момента становления работает Д. А. Майоров, возглавлявший Муринскую волость с 2003 года).</p>
+            <p>В XXI веке близость к Санкт-Петербургу и метро «Девяткино» вызвала масштабное жилищное строительство и быстрый рост населения: 8991 житель по переписи 2002 года, 10 997 по переписи 2010 года, свыше 22 тысяч по переписи 2020/2021 годов и 25 449 зарегистрированных жителей на 1 января 2024 года (по данным администрации).</p>
+            <p>Решением Совета депутатов от 19 декабря 2006 года № 68 утверждены герб и флаг поселения (золотое поле символизирует песчаные холмы и историю, зелёный цвет — природу, лазоревый волнистый пояс с лилиями — Капральев ручей и Охту); в сентябре 2023 года по итогам конкурса выбран текст гимна (автор О. Коротникова). В 2014 году заложен каменный храм святой равноапостольной княгини Ольги, в 2017 году открыт временный модульный храм. Благоустроены Озёрный парк, Капральев парк и набережная Охтинской долины, работают КДЦ «Рондо» и библиотека «Рондо». В местной культуре бытуют городские легенды («Дом с привидениями», «Щель ветров» на Озёрной улице, предания у старого фонтана и Капральева парка), а среди главных задач развития остаются разгрузка выездов на Токсовское шоссе и КАД, строительство новых школ и детских садов, развитие культурной и коммунальной инфраструктуры<sup class="ref"><a href="#note-4">[4]</a></sup>.</p>
+          </div>
+        </section>
+
+        <!-- Раздел 8 -->
+        <section class="wiki-section" id="sec-8">
+          <h2 class="wiki-h2" role="button" tabindex="0" aria-expanded="false">
+            <span class="wiki-h2-left">
+              <span class="wiki-arrow" aria-hidden="true">▸</span>
+              <span>8. Демографическая динамика (1838–2024)</span>
+            </span>
+            <span class="wiki-mw-toggle">[показать]</span>
+          </h2>
+          <div class="wiki-section-content">
+            <p>Ниже приведены сведения о численности населения по печатным изданиям XIX — начала XX века, переписям населения и данным администрации. Переключайте периоды, наводите курсор или нажимайте на точки графика и строки таблицы, чтобы посмотреть подробности и источник каждой цифры.</p>
+
+            <div class="demo-box">
+              <div class="demo-top">
+                <strong>Динамика численности населения (1838–2024 гг.)</strong>
+                <div class="demo-buttons" role="group" aria-label="Выбор периода">
+                  <button type="button" class="wiki-btn active" data-period="all">Все годы</button>
+                  <button type="button" class="wiki-btn" data-period="early">1838–1959</button>
+                  <button type="button" class="wiki-btn" data-period="modern">1989–2024</button>
+                </div>
+              </div>
+
+              <div class="demo-detail" id="demoDetail">
+                Наведите указатель или нажмите на точку графика / строку таблицы, чтобы просмотреть подробности по году и источнику.
+              </div>
+
+              <div class="chart-wrap">
+                <canvas id="demoCanvas" aria-label="График численности населения"></canvas>
+              </div>
+
+              <div class="table-wrap">
+                <table class="demo-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 17%;">Год / дата</th>
+                      <th style="width: 23%;">Показатель</th>
+                      <th style="width: 60%;">Источник и примечания</th>
+                    </tr>
+                  </thead>
+                  <tbody id="demoTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Раздел 9 -->
+        <section class="wiki-section" id="sec-9">
+          <h2 class="wiki-h2" role="button" tabindex="0" aria-expanded="false">
+            <span class="wiki-h2-left">
+              <span class="wiki-arrow" aria-hidden="true">▸</span>
+              <span>9. Источники, карты и архивы</span>
+            </span>
+            <span class="wiki-mw-toggle">[показать]</span>
+          </h2>
+          <div class="wiki-section-content">
+            <h3 class="wiki-h3" id="sec-9-1">
+              <span class="info-icon" title="Пояснение к подборке">i</span>
+              <span>9.1. Краеведческая литература, музеи и публикации</span>
+            </h3>
+            <ul>
+              <li>А. И. Дунев — книги по истории Нового Девяткино (опора для содержания, периодизации и галерей проекта).</li>
+              <li>Статьи в газете «Санкт-Петербургские ведомости» («От деревни к мегаполису: история и развитие Нового Девяткино в Ленобласти», «Суомилайсет, эвримейсет, савакот»), книги и материалы С. Глезерова.</li>
+              <li>Музей боевой славы Ново-Девяткинской школы № 1, очерк Ф. К. Ржаксинского «Я — ленинградец», мемуары С. К. Ермилова «Воздушные разведчики» (2015), материалы об архитекторе А. Д. Левенкове, краеведческий фонд Библиотеки «Рондо» (ул. Славы, 8).</li>
+              <li>Справочник В. В. Ивлева «Всеволожский район Ленинградской области» (по материалам 1896 г.), путеводитель «Окрестности Ленинграда» (1927), портал «Инкери» (в т. ч. приход <em>Toksova</em>), материалы Института Петербурга, Ломоносовского музея и энциклопедии «Культура Ленинградской области» (<code>enclo.lenobl.ru</code>).</li>
+            </ul>
+
+            <h3 class="wiki-h3" id="sec-9-2">9.2. Официальные ресурсы, статистика, законы и архивы</h3>
+            <ul>
+              <li>Официальный сайт администрации МО «Новодевяткинское сельское поселение» (<code>novoedevyatkino.ru</code>), портал Госуслуги поселения (<code>novdev.gosuslugi.ru</code>), «Геральдика.ру», «Википедия» и «РУВИКИ».</li>
+              <li>И. Пушкарёв «Описание Санкт-Петербургской губернии по уездам и станам» (СПб., 1838); П. И. Кёппен «Пояснительный текст к этнографической карте Санкт-Петербургской губернии» (СПб., 1849); «Списки населённых мест Российской империи» (Вып. 37, СПб., 1864, с. 196, № 4763); земские описания и справочники 1885 г.; «Памятные книжки Санкт-Петербургской губернии» (1905, 1908–1909).</li>
+              <li>Материалы переписей 1926, 1939, 1959, 1970, 1989, 2002, 2010, 2020/2021 гг. (Росстат / Петростат), административно-территориальные справочники Ленинградской области.</li>
+              <li>Акты ПСЗРИ (в т. ч. указ от 03.06.1712 № 2536), нормативные акты (ФЗ № 131-ФЗ, обл. закон № 17-оз, устав и решения совета депутатов, постановление Военного совета Ленинградского фронта от 09.03.1942 № 00713), документы ЦГИА СПб (<code>spbarchives.ru</code>, в т. ч. Ф. 1647 и предписание от 10.02.1888 № 48).</li>
+            </ul>
+
+            <h3 class="wiki-h3" id="sec-9-3">9.3. Карты и фотоархивы</h3>
+            <ul>
+              <li>«Семитопографическая карта окружности С. Петербурга и Карельского перешейка» (1810), «Российский атлас» А. Вильбрехта (1792), карты XVIII в., «Специальная карта Западной части Российской империи» Ф. Ф. Шуберта (1834 и карты 1860-х гг.), карта И. А. Стрельбицкого (1906), карта Ю. Гаша (1915), карты 1939 г.</li>
+              <li>Сервисы сравнения карт «ЭтоМесто.ру» и <code>Retromap</code>, фотоархив <code>PastVu</code> (в т. ч. снимок <code>https://pastvu.com/p/1140466</code>).</li>
+            </ul>
+
+            <h3 class="wiki-h3" id="sec-9-4">9.4. Примечания к тексту</h3>
+            <ol class="footnotes">
+              <li id="note-1">Версия о фарфоровом заводе / фабрике купца Девятого (или Девяткина) требует дополнительной сверки по архивам и справочникам о предприятиях начала XIX века. <a href="#sec-2">↑</a></li>
+              <li id="note-2">Формулировки о Сенатском указе от 12 января 1748 года и его последствиях для конкретных участков желательно проверять по тексту указа и архивным делам о земельных дачах. <a href="#sec-4">↑</a></li>
+              <li id="note-3">По переписям 1970 и 1989 годов в разных краеведческих справках встречаются расходящиеся значения (например, 264 для 1970 г. и 4614 для 1989 г.); при строгой сверке по таблицам переписей данные уточняются. <a href="#sec-6">↑</a></li>
+              <li id="note-4">В черновых материалах год получения гранта на молодёжный спорт с участием Латвии и Эстонии был указан неполностью («201...»), поэтому точный год требует проверки по документам администрации. <a href="#sec-7">↑</a></li>
+            </ol>
+          </div>
+        </section>
+      </div>
+    </article>
+  </div>
+
+  <!-- Модальное окно: Цитировать статью -->
+  <div class="modal-bg" id="citeModal" role="dialog" aria-modal="true" aria-labelledby="citeModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="citeModalTitle">Цитирование статьи</h3>
+        <button type="button" class="wiki-btn" id="closeCiteBtn">Закрыть</button>
+      </div>
+      <p style="font-size: 13px; color: var(--ink-muted);">Пример оформления библиографической ссылки для учебного проекта:</p>
+      <div class="modal-copy" id="citeSample">Новое Девяткино [Электронный ресурс] : учеб.-исслед. материал к проекту «Создание веб-сайта по истории МО „Новодевяткинское сельское поселение“» / авт. В. Е. Прокофьев. — Новое Девяткино, 2026.</div>
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+        <span class="copy-feedback" id="copyFeedback"></span>
+        <button type="button" class="wiki-btn" id="copyCiteSampleBtn">Скопировать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Сведения о странице -->
+  <div class="modal-bg" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="infoModalTitle">Сведения о странице</h3>
+        <button type="button" class="wiki-btn" id="closeInfoBtn">Закрыть</button>
+      </div>
+      <ul style="font-size: 13.5px; margin: 0; padding-left: 20px;">
+        <li><strong>Формат:</strong> автономный однофайловый HTML/CSS/JS-документ в стиле энциклопедической статьи со сворачиваемыми разделами (<code>mw-collapsible</code>).</li>
+        <li><strong>Охват материала:</strong> от древности и шведской Ингерманландии через 1888 год и советскую эпоху до 2024 года, включая интерактивную демографию (1838–2024 гг.).</li>
+        <li><strong>Режим просмотра:</strong> по умолчанию открыта только вводная часть; разделы раскрываются по клику на заголовок или из оглавления.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Демографический массив (16 исторических точек с 1838 по 2024 год)
+      const demoData = [
+        { label: "1838", value: 144, group: "early", metric: "144 жителя (71 м., 73 ж.)", source: "И. Пушкарёв «Описание Санкт-Петербургской губернии по уездам и станам» (СПб., 1838). Деревня Девяткина, 2-й стан Шлиссельбургского уезда, ведомство коменданта С.-Петербургской крепости." },
+        { label: "1848–1849", value: 160, group: "early", metric: "160 жителей", source: "П. И. Кёппен «Пояснительный текст к этнографической карте Санкт-Петербургской губернии» (СПб., 1849). Отмечены жители деревни Miina (ингерманландские финны-эвремейсы, лютеране)." },
+        { label: "1857", value: 159, group: "early", metric: "159 душ", source: "Материалы 10-й общеимперской ревизии по Шлиссельбургскому уезду (ЦГИА СПб, Ф. 1647)." },
+        { label: "1859–1862", value: 181, group: "early", metric: "181 житель (36 дворов; 90 м., 91 ж.)", source: "«Списки населённых мест Российской империи» (Вып. 37, СПб., 1864, с. 196, № 4763). Деревня при речке Девяткиной." },
+        { label: "1882 (изд. 1885)", value: 225, group: "early", metric: "177 коренных + 48 пришлых", source: "«Материалы по статистике народного хозяйства в С.-Петербургской губернии» (Вып. II, СПб., 1885). Среди коренных — 160 лютеран и 17 православных." },
+        { label: "1888 (переезд)", value: 118, group: "early", metric: "118 переселенцев (27 дворов; 60 м., 58 ж.)", source: "Документы ЦГИА СПб о присоединении деревни Девяткиной к Муринской волости (в т. ч. предписание от 10.02.1888 № 48) в связи с расширением артиллерийского полигона." },
+        { label: "1905", value: 130, group: "early", metric: "130 жителей", source: "«Памятная книжка Санкт-Петербургской губернии на 1905 год» (СПб., 1905)." },
+        { label: "1908–1909", value: 140, group: "early", metric: "140 жителей", source: "«Памятная книжка Санкт-Петербургской губернии на 1908–1909 гг.» (СПб., 1909)." },
+        { label: "1926 (17.12)", value: 223, group: "early", metric: "223 жителя (55 хозяйств)", source: "Всесоюзная перепись населения 1926 г. («Населённые пункты Ленинградской области», Л., 1927): 193 финна (45 дворов) и 30 русских (10 дворов)." },
+        { label: "1939", value: 471, group: "early", metric: "471 житель", source: "Всесоюзная перепись населения 1939 г. («Административно-экономический справочник по районам Ленинградской области», Л., 1939)." },
+        { label: "1959", value: 456, group: "early", metric: "456 жителей", source: "Всесоюзная перепись населения 1959 г. по Всеволожскому району Ленинградской области." },
+        { label: "1989", value: 4614, group: "modern", metric: "4 614 жителей (справочное значение)", source: "Сведения по переписи 1989 г. из краеведческих справок (в разных публикациях встречаются расходящиеся цифры; при строгой сверке по таблицам переписи уточняется)." },
+        { label: "2002", value: 8991, group: "modern", metric: "8 991 житель", source: "Всероссийская перепись населения 2002 г. (Росстат / Петростат)." },
+        { label: "2010", value: 10997, group: "modern", metric: "10 997 жителей", source: "Всероссийская перепись населения 2010 г. (Росстат / Петростат)." },
+        { label: "2021", value: 22000, group: "modern", metric: "свыше 22 000 жителей", source: "Итоги Всероссийской переписи населения 2020/2021 гг. (Росстат / Петростат)." },
+        { label: "2024 (на 01.01)", value: 25449, group: "modern", metric: "25 449 зарегистрированных жителей", source: "Ежегодный отчёт / данные администрации МО «Новодевяткинское сельское поселение» на 01.01.2024 (47 многоэтажных, 15 малоэтажных и 18 индивидуальных жилых домов)." }
+      ];
+
+      let period = "all";
+      let activeIdx = null;
+      let points = [];
+
+      const canvas = document.getElementById("demoCanvas");
+      const ctx = canvas ? canvas.getContext("2d") : null;
+      const tbody = document.getElementById("demoTbody");
+      const detailEl = document.getElementById("demoDetail");
+
+      function filteredRows() {
+        if (period === "early") return demoData.filter((d) => d.group === "early");
+        if (period === "modern") return demoData.filter((d) => d.group === "modern");
+        return demoData;
+      }
+
+      function fmt(n) {
+        return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      }
+
+      function renderDetail(row) {
+        if (!row || !detailEl) return;
+        detailEl.innerHTML = "<strong>" + row.label + " — " + row.metric + ":</strong> " + row.source;
+      }
+
+      function renderTable(rows) {
+        if (!tbody) return;
+        tbody.innerHTML = "";
+        rows.forEach((row, idx) => {
+          const tr = document.createElement("tr");
+          if (idx === activeIdx) tr.classList.add("active-row");
+
+          const td1 = document.createElement("td");
+          td1.textContent = row.label;
+
+          const td2 = document.createElement("td");
+          td2.innerHTML = "<strong>" + row.metric + "</strong>";
+
+          const td3 = document.createElement("td");
+          td3.textContent = row.source;
+
+          tr.append(td1, td2, td3);
+
+          tr.addEventListener("mouseenter", () => {
+            activeIdx = idx;
+            drawChart(rows);
+            renderDetail(row);
+          });
+
+          tr.addEventListener("click", () => {
+            activeIdx = idx;
+            renderTable(rows);
+            drawChart(rows);
+            renderDetail(row);
+          });
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Отрисовка адаптивного линейного графика на Canvas
+      function drawChart(rows) {
+        if (!canvas || !ctx || !rows.length) return;
+        const sec8 = document.getElementById("sec-8");
+        if (sec8 && !sec8.classList.contains("open")) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(rect.width || 600, 300);
+        const h = Math.max(rect.height || 310, 220);
+
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 64, padR = 22, padT = 18, padB = 46;
+        const plotW = Math.max(w - padL - padR, 60);
+        const plotH = Math.max(h - padT - padB, 60);
+        const maxRaw = Math.max(...rows.map((r) => r.value));
+        const stepUnit = maxRaw <= 600 ? 100 : 1000;
+        const maxVal = Math.ceil((maxRaw * 1.12) / stepUnit) * stepUnit || 500;
+
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+
+        for (let i = 0; i <= 5; i++) {
+          const ratio = i / 5;
+          const y = padT + plotH - ratio * plotH;
+          ctx.strokeStyle = i === 0 ? "#72777d" : "#eaecf0";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(padL + plotW, y);
+          ctx.stroke();
+
+          ctx.fillStyle = "#54595d";
+          ctx.fillText(fmt(Math.round(maxVal * ratio)), padL - 8, y);
+        }
+
+        ctx.strokeStyle = "#72777d";
+        ctx.beginPath();
+        ctx.moveTo(padL, padT);
+        ctx.lineTo(padL, padT + plotH);
+        ctx.stroke();
+
+        points = rows.map((row, i) => {
+          const x = rows.length === 1 ? padL + plotW / 2 : padL + (i / (rows.length - 1)) * plotW;
+          const y = padT + plotH - (row.value / maxVal) * plotH;
+          return { x, y, row, idx: i };
+        });
+
+        ctx.strokeStyle = "#0645ad";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        points.forEach((pt, i) => {
+          if (i === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+
+        const step = w < 540 && rows.length > 8 ? 2 : 1;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "#54595d";
+        points.forEach((pt, i) => {
+          if (i % step === 0 || i === points.length - 1) {
+            ctx.fillText(pt.row.label.split(" ")[0], pt.x, padT + plotH + 8);
+          }
+        });
+
+        points.forEach((pt) => {
+          const selected = pt.idx === activeIdx;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, selected ? 6 : 4, 0, Math.PI * 2);
+          ctx.fillStyle = selected ? "#d33" : "#0645ad";
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = "#ffffff";
+          ctx.stroke();
+        });
+
+        ctx.restore();
+      }
+
+      function refreshDemo() {
+        const rows = filteredRows();
+        if (activeIdx !== null && activeIdx >= rows.length) activeIdx = null;
+        renderTable(rows);
+        requestAnimationFrame(() => drawChart(rows));
+      }
+
+      // Управление сворачиванием / разворачиванием разделов (mw-collapsible)
+      function setSectionOpen(sectionEl, isOpen) {
+        if (!sectionEl) return;
+        sectionEl.classList.toggle("open", isOpen);
+        const h2 = sectionEl.querySelector("h2.wiki-h2");
+        const toggleLabel = sectionEl.querySelector(".wiki-mw-toggle");
+        if (h2) h2.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        if (toggleLabel) toggleLabel.textContent = isOpen ? "[скрыть]" : "[показать]";
+        if (isOpen && sectionEl.id === "sec-8") {
+          requestAnimationFrame(() => drawChart(filteredRows()));
+        }
+      }
+
+      document.querySelectorAll(".wiki-section").forEach((sectionEl) => {
+        const h2 = sectionEl.querySelector("h2.wiki-h2");
+        if (!h2) return;
+        h2.addEventListener("click", () => {
+          const nextState = !sectionEl.classList.contains("open");
+          setSectionOpen(sectionEl, nextState);
+        });
+        h2.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            const nextState = !sectionEl.classList.contains("open");
+            setSectionOpen(sectionEl, nextState);
+          }
+        });
+      });
+
+      const expandAllBtn = document.getElementById("expandAllBtn");
+      if (expandAllBtn) {
+        expandAllBtn.addEventListener("click", () => {
+          document.querySelectorAll(".wiki-section").forEach((sec) => setSectionOpen(sec, true));
+        });
+      }
+
+      const collapseAllBtn = document.getElementById("collapseAllBtn");
+      if (collapseAllBtn) {
+        collapseAllBtn.addEventListener("click", () => {
+          document.querySelectorAll(".wiki-section").forEach((sec) => setSectionOpen(sec, false));
+        });
+      }
+
+      function openByHash(hash) {
+        if (!hash || hash.length < 2) return;
+        const target = document.querySelector(hash);
+        if (!target) return;
+        const parentSection = target.closest(".wiki-section");
+        if (parentSection && !parentSection.classList.contains("open")) {
+          setSectionOpen(parentSection, true);
+        }
+        requestAnimationFrame(() => {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+
+      document.querySelectorAll('.toc a[href^="#"], sup.ref a[href^="#"], .footnotes a[href^="#"]').forEach((link) => {
+        link.addEventListener("click", (e) => {
+          const href = link.getAttribute("href");
+          if (href && href.startsWith("#")) {
+            e.preventDefault();
+            try {
+              history.replaceState(null, "", href);
+            } catch (err) {
+              // Игнорируем ограничения iFrame при изменении URL
+            }
+            openByHash(href);
+          }
+        });
+      });
+
+      if (window.location.hash) {
+        openByHash(window.location.hash);
+      }
+
+      document.querySelectorAll(".demo-buttons .wiki-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".demo-buttons .wiki-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          period = btn.getAttribute("data-period") || "all";
+          activeIdx = null;
+          refreshDemo();
+        });
+      });
+
+      if (canvas) {
+        function nearest(clientX, clientY) {
+          const rect = canvas.getBoundingClientRect();
+          const x = clientX - rect.left;
+          const y = clientY - rect.top;
+          let best = null, bestDist = 24;
+          points.forEach((pt) => {
+            const d = Math.hypot(pt.x - x, pt.y - y);
+            if (d < bestDist) { bestDist = d; best = pt; }
+          });
+          return best;
+        }
+
+        canvas.addEventListener("mousemove", (e) => {
+          const hit = nearest(e.clientX, e.clientY);
+          if (hit && hit.idx !== activeIdx) {
+            activeIdx = hit.idx;
+            const rows = filteredRows();
+            renderTable(rows);
+            drawChart(rows);
+            renderDetail(hit.row);
+          }
+        });
+
+        canvas.addEventListener("click", (e) => {
+          const hit = nearest(e.clientX, e.clientY);
+          if (hit) {
+            activeIdx = hit.idx;
+            const rows = filteredRows();
+            renderTable(rows);
+            drawChart(rows);
+            renderDetail(hit.row);
+          }
+        });
+      }
+
+      function bindModal(openId, closeId, modalId) {
+        const openBtn = document.getElementById(openId);
+        const closeBtn = document.getElementById(closeId);
+        const modal = document.getElementById(modalId);
+        if (!openBtn || !closeBtn || !modal) return;
+        openBtn.addEventListener("click", () => {
+          const feedback = document.getElementById("copyFeedback");
+          if (feedback) feedback.textContent = "";
+          modal.classList.add("open");
+        });
+        closeBtn.addEventListener("click", () => modal.classList.remove("open"));
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) modal.classList.remove("open");
+        });
+      }
+
+      bindModal("openCiteBtn", "closeCiteBtn", "citeModal");
+      bindModal("openInfoBtn", "closeInfoBtn", "infoModal");
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          document.getElementById("citeModal")?.classList.remove("open");
+          document.getElementById("infoModal")?.classList.remove("open");
+        }
+      });
+
+      // Надёжное копирование цитаты через document.execCommand('copy')
+      const copyCiteSampleBtn = document.getElementById("copyCiteSampleBtn");
+      if (copyCiteSampleBtn) {
+        copyCiteSampleBtn.addEventListener("click", () => {
+          const txt = document.getElementById("citeSample")?.textContent?.trim() || "";
+          const feedback = document.getElementById("copyFeedback");
+          let copied = false;
+          try {
+            const tempTextarea = document.createElement("textarea");
+            tempTextarea.value = txt;
+            tempTextarea.setAttribute("readonly", "");
+            tempTextarea.style.position = "fixed";
+            tempTextarea.style.opacity = "0";
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            copied = document.execCommand("copy");
+            document.body.removeChild(tempTextarea);
+          } catch (err) {
+            copied = false;
+          }
+          if (feedback) {
+            feedback.textContent = copied ? "Ссылка скопирована в буфер обмена." : "Выделите текст выше вручную.";
+          }
+        });
+      }
+
+      window.addEventListener("resize", () => {
+        requestAnimationFrame(() => drawChart(filteredRows()));
+      });
+
+      window.onload = function () {
+        refreshDemo();
+      };
+    })();
+  </script>
+</body>
+</html>
